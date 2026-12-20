@@ -285,16 +285,44 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 3: MASTER INVENTORY                    -->
+    <!-- TAB 3: MASTER INVENTORY (WITH ADD OPTION)  -->
     <!-- ========================================== -->
     <div id="tab-inventory" class="hidden space-y-6">
+      
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Total Unique Items</span>
+          <p id="inv-stat-items" class="text-2xl font-black text-slate-800 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Total Units Owned</span>
+          <p id="inv-stat-total" class="text-2xl font-black text-indigo-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Good Condition</span>
+          <p id="inv-stat-good" class="text-2xl font-black text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Slightly Damaged</span>
+          <p id="inv-stat-slight" class="text-2xl font-black text-amber-600 mt-0.5">0</p>
+        </div>
+      </div>
+
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
           <div>
-            <h2 class="font-bold text-slate-900 text-base">Full Equipment List (All 65 Items)</h2>
-            <p class="text-xs text-slate-500">Live store balance and condition breakdown</p>
+            <h2 class="font-bold text-slate-900 text-base">Master Inventory</h2>
+            <p class="text-xs text-slate-500">Add, view, and track store inventory counts</p>
           </div>
-          <input type="text" id="search-inventory" oninput="renderInventoryTable()" placeholder="Search inventory..." class="text-xs rounded-lg border border-slate-300 px-3 py-1.5 focus:outline-none w-56" />
+          
+          <div class="flex items-center gap-3">
+            <input type="text" id="search-inventory" oninput="renderInventoryTable()" placeholder="Search inventory..." class="text-xs rounded-lg border border-slate-300 px-3 py-2 focus:outline-none w-52 sm:w-64" />
+            <!-- ADD EQUIPMENT BUTTON -->
+            <button onclick="openAddModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-1.5 whitespace-nowrap">
+              ➕ Add New Equipment
+            </button>
+          </div>
         </div>
 
         <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
@@ -308,6 +336,7 @@
                 <th class="py-3 px-3 text-center">Good</th>
                 <th class="py-3 px-3 text-center">Slight Dmg</th>
                 <th class="py-3 px-3 text-center">Total In Store</th>
+                <th class="py-3 px-3 text-center w-16">Action</th>
               </tr>
             </thead>
             <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
@@ -318,9 +347,76 @@
 
   </main>
 
+  <!-- ============================================================ -->
+  <!-- MODAL: ADD NEW EQUIPMENT TO MASTER INVENTORY                 -->
+  <!-- ============================================================ -->
+  <div id="add-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Add New Equipment to Store</h3>
+          <p class="text-xs text-slate-500">The item will be saved permanently and ready for events</p>
+        </div>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <form id="add-item-form" onsubmit="handleSaveItem(event)" class="space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Item ID <span class="text-rose-500">*</span></label>
+            <input type="text" id="modal-item-id" required placeholder="e.g. CAM-12, AUD-08" class="w-full border rounded-lg p-2.5 uppercase font-mono border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Category <span class="text-rose-500">*</span></label>
+            <input type="text" id="modal-item-cat" required list="category-datalist" placeholder="e.g. Camera, Audio, Lighting" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <datalist id="category-datalist">
+              <option value="Camera">
+              <option value="Audio">
+              <option value="Video & Signal">
+              <option value="Cables & Adapters">
+              <option value="Power">
+              <option value="Storage">
+              <option value="Network">
+              <option value="Support & Rigging">
+              <option value="Lighting">
+              <option value="Drone">
+              <option value="Computing">
+            </datalist>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Equipment Name <span class="text-rose-500">*</span></label>
+          <input type="text" id="modal-item-name" required placeholder="e.g. Sony Cinema Line FX3, Shure Handheld Mic" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Brand / Model / Spec</label>
+          <input type="text" id="modal-item-brand" placeholder="e.g. Sony, Sennheiser, Blackmagic" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Good Units in Store <span class="text-rose-500">*</span></label>
+            <input type="number" id="modal-item-good" required min="0" value="1" class="w-full border rounded-lg p-2.5 font-bold border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Slightly Damaged Units</label>
+            <input type="number" id="modal-item-slight" min="0" value="0" class="w-full border rounded-lg p-2.5 font-bold border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold shadow">Save to Inventory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // All 65 items loaded directly from your spreadsheet
-    const inventoryData = [
+    // Initial 65 equipment rows from your sheet
+    const defaultEquipment = [
       { id: "CAM-01", cat: "Camera", name: "Sony Video Camera", brand: "sony", good: 3, slight: 1, defaultTaken: 3 },
       { id: "CAM-02", cat: "Camera", name: "Sony Camera Battery", brand: "sony", good: 3, slight: 0, defaultTaken: 3 },
       { id: "CAM-03", cat: "Camera", name: "Sony Camera Charger", brand: "sony", good: 3, slight: 0, defaultTaken: 3 },
@@ -389,6 +485,14 @@
       { id: "CMP-03", cat: "Computing", name: "PC", brand: "asus", good: 1, slight: 0, defaultTaken: 1 }
     ];
 
+    // Load from LocalStorage if user previously added items
+    let stored = localStorage.getItem('ctr_media_inventory');
+    let inventoryData = stored ? JSON.parse(stored) : defaultEquipment;
+
+    function saveInventoryToStorage() {
+      localStorage.setItem('ctr_media_inventory', JSON.stringify(inventoryData));
+    }
+
     let selections = {};
     let activeCategory = "All";
 
@@ -430,7 +534,7 @@
 
       const filtered = inventoryData.filter(i => {
         const mCat = activeCategory === 'All' || i.cat === activeCategory;
-        const mQ = i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q) || i.brand.toLowerCase().includes(q);
+        const mQ = i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q) || (i.brand && i.brand.toLowerCase().includes(q));
         return mCat && mQ;
       });
 
@@ -442,7 +546,7 @@
           <tr class="hover:bg-slate-50 transition border-b border-slate-100 ${sel.qty > 0 ? 'bg-indigo-50/50' : ''}">
             <td class="py-2 px-3 font-mono font-bold text-indigo-700">${item.id}</td>
             <td class="py-2 px-3 font-semibold text-slate-800">${item.name}</td>
-            <td class="py-2 px-3 font-mono text-slate-500">${item.brand}</td>
+            <td class="py-2 px-3 font-mono text-slate-500">${item.brand || '-'}</td>
             <td class="py-2 px-3"><span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600">${item.cat}</span></td>
             <td class="py-2 px-3 text-center font-bold text-emerald-700">${available}</td>
             <td class="py-2 px-3 text-center">
@@ -563,7 +667,7 @@
               <td class="py-2 px-2 text-center text-slate-500">${idx++}</td>
               <td class="py-2 px-2 font-mono font-bold text-slate-900">${item.id}</td>
               <td class="py-2 px-3 font-semibold text-slate-800">${item.name}</td>
-              <td class="py-2 px-3 text-slate-600 font-mono">${item.brand}</td>
+              <td class="py-2 px-3 text-slate-600 font-mono">${item.brand || '-'}</td>
               <td class="py-2 px-2 text-center font-bold text-slate-900 bg-slate-50">${sel.qty}</td>
               <td class="py-2 px-2 text-center"><div class="w-3.5 h-3.5 border border-slate-500 mx-auto"></div></td>
               <td class="py-2 px-2 text-center text-slate-400">____</td>
@@ -577,16 +681,12 @@
       tbody.innerHTML = rows;
     }
 
-    // ==========================================
-    // 1-CLICK DIRECT PDF DOWNLOAD
-    // ==========================================
     function exportToPDF() {
       const element = document.getElementById('printArea');
       const eventId = document.getElementById('event-id').value || "Event";
       const eventDate = document.getElementById('event-date').value || "";
       const btn = document.getElementById('pdf-download-btn');
 
-      // Visual feedback
       const originalText = btn.innerHTML;
       btn.innerHTML = "⏳ Generating PDF...";
       btn.disabled = true;
@@ -606,7 +706,6 @@
         console.error(err);
         btn.innerHTML = originalText;
         btn.disabled = false;
-        // Fallback to print dialog if library fails
         window.print();
       });
     }
@@ -621,7 +720,7 @@
       inventoryData.forEach(item => {
         const sel = selections[item.id];
         if (sel && sel.qty > 0) {
-          csv += `${i++},"${item.id}","${item.cat}","${item.name}","${item.brand}",${sel.qty},"","","","","${sel.note || ''}"\n`;
+          csv += `${i++},"${item.id}","${item.cat}","${item.name}","${item.brand || ''}",${sel.qty},"","","","","${sel.note || ''}"\n`;
         }
       });
 
@@ -632,28 +731,116 @@
       link.click();
     }
 
+    // ============================================================
+    // MASTER INVENTORY FUNCTIONS + ADD EQUIPMENT
+    // ============================================================
     function renderInventoryTable() {
       const tbody = document.getElementById('inventory-table-body');
       const q = document.getElementById('search-inventory').value.toLowerCase();
 
-      tbody.innerHTML = inventoryData.filter(i => 
-        i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)
-      ).map(i => `
+      let totalGood = 0;
+      let totalSlight = 0;
+      let totalUnits = 0;
+
+      inventoryData.forEach(i => {
+        totalGood += (i.good || 0);
+        totalSlight += (i.slight || 0);
+        totalUnits += (i.good || 0) + (i.slight || 0);
+      });
+
+      document.getElementById('inv-stat-items').innerText = inventoryData.length;
+      document.getElementById('inv-stat-total').innerText = totalUnits;
+      document.getElementById('inv-stat-good').innerText = totalGood;
+      document.getElementById('inv-stat-slight').innerText = totalSlight;
+
+      const filtered = inventoryData.filter(i => 
+        i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q) || (i.brand && i.brand.toLowerCase().includes(q))
+      );
+
+      tbody.innerHTML = filtered.map(i => `
         <tr class="hover:bg-slate-50 border-b border-slate-100">
-          <td class="py-2 px-3 font-mono font-bold text-indigo-700">${i.id}</td>
-          <td class="py-2 px-3">${i.cat}</td>
-          <td class="py-2 px-3 font-bold text-slate-800">${i.name}</td>
-          <td class="py-2 px-3 font-mono text-slate-500">${i.brand}</td>
-          <td class="py-2 px-3 text-center text-emerald-600 font-bold">${i.good}</td>
-          <td class="py-2 px-3 text-center text-amber-600 font-bold">${i.slight}</td>
-          <td class="py-2 px-3 text-center font-black text-slate-900 bg-slate-50">${i.good + i.slight}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">${i.id}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${i.cat}</span></td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">${i.name}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-500">${i.brand || '—'}</td>
+          <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">${i.good || 0}</td>
+          <td class="py-2.5 px-3 text-center text-amber-600 font-bold">${i.slight || 0}</td>
+          <td class="py-2.5 px-3 text-center font-black text-slate-900 bg-slate-50">${(i.good || 0) + (i.slight || 0)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="deleteInventoryItem('${i.id}')" title="Delete Item" class="text-slate-300 hover:text-rose-600 font-bold text-sm transition">
+              🗑️
+            </button>
+          </td>
         </tr>
       `).join('');
+    }
+
+    function openAddModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.getElementById('modal-item-id').focus();
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('add-item-form').reset();
+    }
+
+    function handleSaveItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('modal-item-id').value.trim().toUpperCase();
+      const cat = document.getElementById('modal-item-cat').value.trim();
+      const name = document.getElementById('modal-item-name').value.trim();
+      const brand = document.getElementById('modal-item-brand').value.trim() || '-';
+      const good = parseInt(document.getElementById('modal-item-good').value) || 0;
+      const slight = parseInt(document.getElementById('modal-item-slight').value) || 0;
+
+      // Check for duplicate ID
+      if (inventoryData.some(item => item.id.toUpperCase() === id)) {
+        alert(`An equipment with Item ID "${id}" already exists. Please choose a unique ID (e.g. ${id}-2).`);
+        return;
+      }
+
+      const newItem = {
+        id: id,
+        cat: cat,
+        name: name,
+        brand: brand,
+        good: good,
+        slight: slight,
+        defaultTaken: 0
+      };
+
+      // Add to inventory array & save to browser storage
+      inventoryData.push(newItem);
+      saveInventoryToStorage();
+
+      // Refresh screens
+      initCategories();
+      renderInventoryTable();
+      renderCheckoutTable();
+      closeAddModal();
+
+      alert(`✅ "${name} (${id})" has been added to Master Inventory!`);
+    }
+
+    function deleteInventoryItem(id) {
+      const item = inventoryData.find(i => i.id === id);
+      if (!item) return;
+
+      if (confirm(`Are you sure you want to delete "${item.name} (${item.id})"?`)) {
+        inventoryData = inventoryData.filter(i => i.id !== id);
+        saveInventoryToStorage();
+        if (selections[id]) delete selections[id];
+        initCategories();
+        renderInventoryTable();
+        renderCheckoutTable();
+      }
     }
 
     window.onload = () => {
       initCategories();
       renderCheckoutTable();
+      renderInventoryTable();
     };
   </script>
 </body>
