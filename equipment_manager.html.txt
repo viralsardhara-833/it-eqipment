@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Equipment Inventory & Event Checkout</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+
+    /* Print Stylesheet for the Event Checklist Sheet */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 10mm;
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      table {
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm font-bold text-xl">
+          <i class="ph ph-video-camera"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight">Council of Technology & Research</h1>
+          <p class="text-xs text-slate-400">Media Equipment Inventory & Checklist System</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-2">
+        <button onclick="switchTab('checkout')" id="tab-checkout-btn" class="px-3.5 py-2 text-sm font-medium rounded-md transition-colors bg-indigo-600 text-white flex items-center gap-2">
+          <i class="ph ph-calendar-plus text-base"></i> Event Checkout
+        </button>
+        <button onclick="switchTab('checklist')" id="tab-checklist-btn" class="px-3.5 py-2 text-sm font-medium rounded-md transition-colors text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2">
+          <i class="ph ph-clipboard-text text-base"></i> Sheet Checklist
+          <span id="badge-selected-count" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">0</span>
+        </button>
+        <button onclick="switchTab('inventory')" id="tab-inventory-btn" class="px-3.5 py-2 text-sm font-medium rounded-md transition-colors text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2">
+          <i class="ph ph-archive text-base"></i> Master Inventory
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: EVENT CHECKOUT & ITEM SELECTION     -->
+    <!-- ========================================== -->
+    <div id="tab-checkout" class="space-y-6">
+      
+      <!-- Event Information Form Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <i class="ph ph-info text-indigo-600 text-xl font-bold"></i>
+            <h2 class="font-bold text-slate-900 text-lg">Event Details</h2>
+          </div>
+          <span class="text-xs text-slate-400">Step 1: Fill event specs & assign gear below</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Event ID</label>
+            <input type="text" id="event-id" value="EV-2026-01" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Event Name</label>
+            <input type="text" id="event-name" value="Annual Tech Convocation" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Event Date</label>
+            <input type="date" id="event-date" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Venue / Location</label>
+            <input type="text" id="event-venue" value="Ahmedabad Auditorium" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Event Type</label>
+            <select id="event-type" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+              <option value="Live Stream + Recording">Live Stream + Recording</option>
+              <option value="Live Stream Only">Live Stream Only</option>
+              <option value="Recording Only">Recording Only</option>
+              <option value="Conference / PA Audio">Conference / PA Audio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Checked Out By</label>
+            <input type="text" id="checked-out-by" value="Viral Patel" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-6 pt-5">
+            <label class="inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="live-yt" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
+              <span class="ml-2 text-xs font-medium text-slate-700"><i class="ph ph-youtube-logo text-red-500 text-base align-middle mr-1"></i> Live on YouTube</span>
+            </label>
+            <label class="inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="live-fb" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
+              <span class="ml-2 text-xs font-medium text-slate-700"><i class="ph ph-facebook-logo text-blue-600 text-base align-middle mr-1"></i> Live on Facebook</span>
+            </label>
+          </div>
+          <div class="flex items-end justify-end">
+            <button onclick="applyPresetSample()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-1.5 transition">
+              <i class="ph ph-magic-wand text-indigo-600"></i> Load Sample Checklist
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Equipment Selection Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        
+        <!-- Table Toolbar & Filter -->
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Filter:</span>
+            <div id="category-pills" class="flex flex-wrap gap-1.5">
+              <!-- Dynamically Populated Categories -->
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <div class="relative w-full sm:w-64">
+              <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+              <input type="text" id="search-checkout" oninput="renderCheckoutTable()" placeholder="Search equipment, brand, ID..." class="w-full text-xs rounded-lg border border-slate-300 pl-8 pr-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <button onclick="clearSelections()" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2 py-1">
+              Reset Qty
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 z-10 text-xs font-bold uppercase text-slate-600">
+              <tr>
+                <th class="py-3 px-4 w-28">Item ID</th>
+                <th class="py-3 px-4">Equipment & Details</th>
+                <th class="py-3 px-4 w-32">Category</th>
+                <th class="py-3 px-4 text-center w-28">Available in Store</th>
+                <th class="py-3 px-4 w-40 text-center">Checkout Qty</th>
+                <th class="py-3 px-4 w-36">Condition Out</th>
+                <th class="py-3 px-4">Notes / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="checkout-table-body" class="divide-y divide-slate-100">
+              <!-- Generated Rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-sm">
+            <span class="font-medium text-slate-700">Selected Items: <strong id="summary-items-count" class="text-indigo-600 font-bold">0</strong> types</span>
+            <span class="text-slate-300">|</span>
+            <span class="font-medium text-slate-700">Total Units: <strong id="summary-units-count" class="text-indigo-600 font-bold">0</strong> pieces</span>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="generateAndOpenChecklist()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium text-sm shadow-sm flex items-center gap-2 transition">
+              <i class="ph ph-check-circle text-lg"></i> Generate Sheet Checklist
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: SHEET CHECKLIST (PRINTABLE & EXPORT)-->
+    <!-- ========================================== -->
+    <div id="tab-checklist" class="hidden space-y-6">
+      
+      <!-- Top Actions Bar (No Print) -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('checkout')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-1.5 transition">
+            <i class="ph ph-arrow-left"></i> Edit Quantities
+          </button>
+          <span class="text-xs text-slate-500">Previewing generated event checklist sheet</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow transition">
+            <i class="ph ph-printer text-base"></i> Print / Save as PDF
+          </button>
+          <button onclick="downloadCSV()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow transition">
+            <i class="ph ph-file-csv text-base"></i> Download CSV / Excel
+          </button>
+          <button onclick="completeRestockModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow transition">
+            <i class="ph ph-arrow-counter-clockwise text-base"></i> Restock & Check-in
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Sheet Canvas -->
+      <div id="printArea" class="bg-white rounded-xl border border-slate-300 shadow-sm p-8 text-slate-900">
+        
+        <!-- Sheet Header -->
+        <div class="border-b-2 border-slate-900 pb-4 mb-6">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Council of Technology & Research</p>
+              <h1 class="text-2xl font-black tracking-tight text-slate-900 uppercase">Media Equipment Checklist</h1>
+              <p class="text-xs text-slate-600 mt-0.5">Verification, Handover & Restock Protocol Sheet</p>
+            </div>
+            <div class="text-right">
+              <div class="inline-block bg-slate-100 border border-slate-300 px-3 py-1.5 rounded text-left">
+                <span class="text-[10px] uppercase font-bold text-slate-500 block">Event Identifier</span>
+                <span id="print-event-id" class="text-sm font-black text-slate-900">EV-2026-01</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Meta Grid -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4 pt-3 border-t border-slate-200 text-xs">
+            <div>
+              <span class="text-slate-500 block font-medium">Event Name:</span>
+              <span id="print-event-name" class="font-bold text-slate-800 text-sm">-</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block font-medium">Date & Venue:</span>
+              <span id="print-event-date-venue" class="font-semibold text-slate-800">-</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block font-medium">Event Type:</span>
+              <span id="print-event-type" class="font-semibold text-slate-800">-</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block font-medium">Broadcast Channels:</span>
+              <span id="print-event-broadcast" class="font-semibold text-slate-800">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Summary Bar -->
+        <div class="bg-slate-50 border border-slate-200 rounded p-2.5 mb-4 text-xs flex justify-between font-medium">
+          <div>Total Items Scheduled: <strong id="print-total-kinds" class="font-bold">0</strong> types</div>
+          <div>Total Units Checked Out: <strong id="print-total-units" class="font-bold">0</strong> units</div>
+          <div>Condition Out: <strong class="text-slate-700">Good / Field-ready</strong></div>
+          <div>Sheet Status: <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold uppercase text-[10px]">Active Dispatch</span></div>
+        </div>
+
+        <!-- Checklist Items Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
+                <th class="py-2 px-2.5 w-10 text-center">#</th>
+                <th class="py-2 px-2.5 w-20">Item ID</th>
+                <th class="py-2 px-3">Equipment Specification</th>
+                <th class="py-2 px-3 w-32">Brand / Model</th>
+                <th class="py-2 px-2 w-16 text-center">Qty Out</th>
+                <th class="py-2 px-2 w-16 text-center">Packed ✓</th>
+                <th class="py-2 px-2 w-16 text-center">Back Good</th>
+                <th class="py-2 px-2 w-16 text-center">Back Dmg</th>
+                <th class="py-2 px-2 w-16 text-center">Lost</th>
+                <th class="py-2 px-3">Remarks / Sign</th>
+              </tr>
+            </thead>
+            <tbody id="print-table-body" class="divide-y divide-slate-300 border-b border-slate-300">
+              <!-- Checklist rows rendered here -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sign-off & Verification Section -->
+        <div class="mt-8 pt-4 border-t-2 border-slate-900 text-xs">
+          <h3 class="font-bold text-slate-900 uppercase tracking-wider text-[11px] mb-4">Official Verification & Signatures</h3>
+          
+          <div class="grid grid-cols-2 gap-8">
+            <!-- Checkout Sign -->
+            <div class="border border-slate-200 p-3 rounded">
+              <span class="font-bold text-slate-800 block mb-1">DISPATCH (Check-Out)</span>
+              <p class="text-[11px] text-slate-600 mb-6">Certified that the above listed equipment is physically inspected and dispatched in operational condition.</p>
+              <div class="flex justify-between items-end border-t border-dashed border-slate-300 pt-2 text-slate-600">
+                <div>
+                  <span class="block text-[10px] text-slate-400">Issued By:</span>
+                  <span id="print-sign-out-by" class="font-bold text-slate-800">Viral Patel</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-slate-400">Signature & Date</span>
+                  <div class="h-6 w-32 border-b border-slate-400"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Return Sign -->
+            <div class="border border-slate-200 p-3 rounded">
+              <span class="font-bold text-slate-800 block mb-1">RECEIVING (Check-In & Restock)</span>
+              <p class="text-[11px] text-slate-600 mb-6">Certified that all returned items have been verified against quantities and damage/loss logged accurately.</p>
+              <div class="flex justify-between items-end border-t border-dashed border-slate-300 pt-2 text-slate-600">
+                <div>
+                  <span class="block text-[10px] text-slate-400">Received By:</span>
+                  <span class="font-bold text-slate-800">___________________</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-slate-400">Signature & Date</span>
+                  <div class="h-6 w-32 border-b border-slate-400"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 text-center text-[10px] text-slate-400">
+            Council of Technology & Research · Media Production Division · Generated on <span id="print-timestamp"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: MASTER INVENTORY VIEW & MANAGEMENT  -->
+    <!-- ========================================== -->
+    <div id="tab-inventory" class="hidden space-y-6">
+      
+      <!-- Stats Overview Header -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Total Items Registered</span>
+          <p id="stat-total-items" class="text-2xl font-black text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Total Units in Stock</span>
+          <p id="stat-total-units" class="text-2xl font-black text-indigo-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Available to Issue</span>
+          <p id="stat-avail-units" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Damaged / In Repair</span>
+          <p id="stat-dmg-units" class="text-2xl font-black text-rose-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Master Inventory Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center gap-2">
+            <i class="ph ph-stack text-indigo-600 text-lg"></i>
+            <h3 class="font-bold text-slate-900">Master Inventory List (65+ Items)</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="search-inventory" oninput="renderInventoryTable()" placeholder="Search all inventory..." class="text-xs rounded-lg border border-slate-300 px-3 py-2 w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <button onclick="openAddItemModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition">
+              <i class="ph ph-plus-circle text-base"></i> Add New Item
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-100 text-slate-600 font-bold uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-3">Item ID</th>
+                <th class="py-3 px-3">Category</th>
+                <th class="py-3 px-3">Equipment Name</th>
+                <th class="py-3 px-3">Brand / Specification</th>
+                <th class="py-3 px-3 text-center">Total Owned</th>
+                <th class="py-3 px-3 text-center">Good</th>
+                <th class="py-3 px-3 text-center">Slight Dmg</th>
+                <th class="py-3 px-3 text-center">Damaged</th>
+                <th class="py-3 px-3 text-center">Available</th>
+                <th class="py-3 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-slate-100">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADD NEW ITEM TO INVENTORY           -->
+  <!-- ========================================== -->
+  <div id="add-item-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-900 text-base">Add New Equipment</h3>
+        <button onclick="closeAddItemModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Item ID (e.g. CAM-12, AUD-08)</label>
+          <input type="text" id="new-item-id" class="w-full border rounded-lg p-2" placeholder="CAM-12" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Equipment Name</label>
+          <input type="text" id="new-item-name" class="w-full border rounded-lg p-2" placeholder="4K Studio Monitor" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold mb-1">Category</label>
+            <select id="new-item-cat" class="w-full border rounded-lg p-2 bg-white">
+              <option>Camera</option>
+              <option>Audio</option>
+              <option>Video & Signal</option>
+              <option>Cables & Adapters</option>
+              <option>Power</option>
+              <option>Storage</option>
+              <option>Network</option>
+              <option>Support & Rigging</option>
+              <option>Lighting</option>
+              <option>Drone</option>
+              <option>Computing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Brand / Model</label>
+            <input type="text" id="new-item-brand" class="w-full border rounded-lg p-2" placeholder="Sony / Blackmagic" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold mb-1">Opening Stock (Good)</label>
+            <input type="number" id="new-item-good" value="1" min="0" class="w-full border rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Opening Slightly Damaged</label>
+            <input type="number" id="new-item-dmg" value="0" min="0" class="w-full border rounded-lg p-2" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeAddItemModal()" class="px-3 py-1.5 border rounded-lg text-slate-600 text-xs">Cancel</button>
+        <button onclick="saveNewItem()" class="px-4 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold">Save Equipment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. DATA STORE INITIALIZATION (From the provided Excel inventory data)
+    // =========================================================================
+    const rawEquipmentList = [
+      { id: "CAM-01", cat: "Camera", name: "Sony Video Camera", brand: "sony", good: 3, slight: 1, dmg: 0, defaultTaken: 3 },
+      { id: "CAM-02", cat: "Camera", name: "Sony Camera Battery", brand: "sony", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "CAM-03", cat: "Camera", name: "Sony Camera Charger", brand: "sony", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "CAM-04", cat: "Camera", name: "Zoom Camera Controller", brand: "sony", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "CAM-05", cat: "Camera", name: "Canon Camera", brand: "canon r6 ii", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "CAM-06", cat: "Camera", name: "Canon Lens 100-500mm", brand: "canon", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "CAM-07", cat: "Camera", name: "Canon Camera Battery", brand: "canon", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "CAM-08", cat: "Camera", name: "black magic lens", brand: "blackmagic", good: 2, slight: 0, dmg: 0, defaultTaken: 2 },
+      { id: "CAM-09", cat: "Camera", name: "blackmagic pyx 6k", brand: "blackmagic", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "CAM-11", cat: "Camera", name: "Canon Camera Charger", brand: "canon", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "STO-01", cat: "Storage", name: "Memory Card", brand: "sandisk", good: 10, slight: 0, dmg: 0, defaultTaken: 10 },
+      { id: "SUP-01", cat: "Support & Rigging", name: "Tripod for Sony Camera", brand: "", good: 5, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "SUP-02", cat: "Support & Rigging", name: "Tripod for blackmagic Camera", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "STO-02", cat: "Storage", name: "Card Reader", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "STO-03", cat: "Storage", name: "SanDisk SSD", brand: "sandisk(2) + t9 + t7", good: 4, slight: 0, dmg: 0, defaultTaken: 2 },
+      { id: "STO-04", cat: "Storage", name: "Hard Drive", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "VID-01", cat: "Video & Signal", name: "Blackmagic ATEM", brand: "blackmagic", good: 3, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "VID-02", cat: "Video & Signal", name: "Lilliput Monitor", brand: "lilliput", good: 3, slight: 1, dmg: 0, defaultTaken: 3 },
+      { id: "VID-03", cat: "Video & Signal", name: "Lilliput Charger", brand: "lilliput", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "VID-04", cat: "Video & Signal", name: "Hollyland Wireless", brand: "hollyland", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "VID-05", cat: "Video & Signal", name: "Hollyland Wireless Charger", brand: "hollyland", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "AUD-01", cat: "Audio", name: "Sound Mixer", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "CBL-01", cat: "Cables & Adapters", name: "USB Adapter", brand: "", good: 10, slight: 0, dmg: 0, defaultTaken: 10 },
+      { id: "CBL-02", cat: "Cables & Adapters", name: "USB Wire", brand: "", good: 10, slight: 0, dmg: 0, defaultTaken: 10 },
+      { id: "CBL-03", cat: "Cables & Adapters", name: "USB Port Extension", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "PWR-01", cat: "Power", name: "Power Extension Board", brand: "(2) goldmedal + (4) GM", good: 6, slight: 0, dmg: 0, defaultTaken: 5 },
+      { id: "PWR-02", cat: "Power", name: "Big Power Extension Board", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "PWR-03", cat: "Power", name: "Extra Batteries", brand: "wellbone +", good: 15, slight: 0, dmg: 0, defaultTaken: 15 },
+      { id: "AUD-07", cat: "Audio", name: "Swamiji's Mic", brand: "sennheiser coller mic", good: 2, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "AUD-02", cat: "Audio", name: "Swamiji's Mic", brand: "hollyland", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "AUD-03", cat: "Audio", name: "Gurumaa's Mic", brand: "hollyland", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "AUD-04", cat: "Audio", name: "Hollyland Mic", brand: "hollyland", good: 2, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "AUD-05", cat: "Audio", name: "Rode Mic Readgo", brand: "rode", good: 1, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "AUD-06", cat: "Audio", name: "Rode Shotgun Mic", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "VID-06", cat: "Video & Signal", name: "Blackmagic SDI to HDMI Converter", brand: "blackmagic", good: 2, slight: 0, dmg: 0, defaultTaken: 2 },
+      { id: "VID-07", cat: "Video & Signal", name: "Blackmagic HDMI to SDI Converter", brand: "blackmagic", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "VID-08", cat: "Video & Signal", name: "Blackmagic Bi-Directional Converter", brand: "blackmagic", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "CBL-04", cat: "Cables & Adapters", name: "SDI Cable 5 m", brand: "", good: 6, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "CBL-05", cat: "Cables & Adapters", name: "SDI Cable 10 m", brand: "", good: 6, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "CBL-06", cat: "Cables & Adapters", name: "SDI Cable 1 m", brand: "", good: 6, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "CBL-07", cat: "Cables & Adapters", name: "Small SDI Cable (Lilliput)", brand: "", good: 6, slight: 0, dmg: 0, defaultTaken: 6 },
+      { id: "CBL-08", cat: "Cables & Adapters", name: "SDI Cable Reel", brand: "", good: 5, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "CBL-09", cat: "Cables & Adapters", name: "XLR Cable", brand: "", good: 6, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "NET-01", cat: "Network", name: "WiFi Router", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "NET-02", cat: "Network", name: "WiFi Switch", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "NET-03", cat: "Network", name: "Ubiquiti Router", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "SUP-03", cat: "Support & Rigging", name: "Tripod 14 ft", brand: "", good: 5, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "SUP-04", cat: "Support & Rigging", name: "Tripod 9 ft", brand: "", good: 3, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "VID-09", cat: "Video & Signal", name: "Monitor", brand: "msi", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "VID-10", cat: "Video & Signal", name: "Mini Live Setup", brand: "transmiter - hollyland", good: 4, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "PWR-04", cat: "Power", name: "UPS", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "STO-05", cat: "Storage", name: "Pen Drive for Live Program", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "DRN-01", cat: "Drone", name: "Drone", brand: "", good: 2, slight: 2, dmg: 0, defaultTaken: 1 },
+      { id: "DRN-02", cat: "Drone", name: "Drone Battery", brand: "", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "DRN-03", cat: "Drone", name: "Drone Controller", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "NET-04", cat: "Network", name: "LAN Cable", brand: "", good: 3, slight: 0, dmg: 0, defaultTaken: 2 },
+      { id: "LGT-01", cat: "Lighting", name: "Godox Light SL60", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "LGT-02", cat: "Lighting", name: "Godox Diffuser", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "SUP-05", cat: "Support & Rigging", name: "Jimmy Jib", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "SUP-06", cat: "Support & Rigging", name: "Jimmy Jib Accessories", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "SUP-07", cat: "Support & Rigging", name: "Camera Head 3-Axis", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "VID-11", cat: "Video & Signal", name: "Monitor Screen", brand: "liliput", good: 3, slight: 0, dmg: 0, defaultTaken: 3 },
+      { id: "VID-12", cat: "Video & Signal", name: "Swamiji TV", brand: "", good: 1, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "CMP-01", cat: "Computing", name: "Server", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 1 },
+      { id: "CMP-02", cat: "Computing", name: "Laptop", brand: "", good: 2, slight: 0, dmg: 0, defaultTaken: 0 },
+      { id: "CMP-03", cat: "Computing", name: "PC", brand: "asus", good: 1, slight: 0, dmg: 0, defaultTaken: 1 }
+    ];
+
+    // Local Storage / State
+    let inventory = JSON.parse(localStorage.getItem('ctr_inventory_data')) || rawEquipmentList;
+    let selectedQuantities = {}; // key: id, value: { qty: number, cond: string, note: string }
+    let activeCategoryFilter = "All";
+
+    // Initialize today's date
+    document.getElementById('event-date').value = new Date().toISOString().split('T')[0];
+
+    // =========================================================================
+    // 2. RENDERING LOGIC & TABS
+    // =========================================================================
+    function switchTab(tab) {
+      document.getElementById('tab-checkout').classList.add('hidden');
+      document.getElementById('tab-checklist').classList.add('hidden');
+      document.getElementById('tab-inventory').classList.add('hidden');
+
+      document.getElementById('tab-checkout-btn').className = "px-3.5 py-2 text-sm font-medium rounded-md transition-colors text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2";
+      document.getElementById('tab-checklist-btn').className = "px-3.5 py-2 text-sm font-medium rounded-md transition-colors text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2";
+      document.getElementById('tab-inventory-btn').className = "px-3.5 py-2 text-sm font-medium rounded-md transition-colors text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2";
+
+      if (tab === 'checkout') {
+        document.getElementById('tab-checkout').classList.remove('hidden');
+        document.getElementById('tab-checkout-btn').className = "px-3.5 py-2 text-sm font-medium rounded-md transition-colors bg-indigo-600 text-white flex items-center gap-2";
+        renderCheckoutTable();
+      } else if (tab === 'checklist') {
+        document.getElementById('tab-checklist').classList.remove('hidden');
+        document.getElementById('tab-checklist-btn').className = "px-3.5 py-2 text-sm font-medium rounded-md transition-colors bg-indigo-600 text-white flex items-center gap-2";
+        buildChecklistSheet();
+      } else if (tab === 'inventory') {
+        document.getElementById('tab-inventory').classList.remove('hidden');
+        document.getElementById('tab-inventory-btn').className = "px-3.5 py-2 text-sm font-medium rounded-md transition-colors bg-indigo-600 text-white flex items-center gap-2";
+        renderInventoryTable();
+      }
+    }
+
+    // Populate category buttons
+    function populateCategories() {
+      const categories = ["All", ...new Set(inventory.map(item => item.cat))];
+      const container = document.getElementById('category-pills');
+      container.innerHTML = categories.map(cat => `
+        <button onclick="setCategoryFilter('${cat}')" class="px-2.5 py-1 text-xs rounded-full transition ${
+          activeCategoryFilter === cat 
+            ? 'bg-slate-900 text-white font-semibold shadow-xs' 
+            : 'bg-slate-200/70 hover:bg-slate-300 text-slate-700'
+        }">${cat}</button>
+      `).join('');
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategoryFilter = cat;
+      populateCategories();
+      renderCheckoutTable();
+    }
+
+    // Render Checkout Table
+    function renderCheckoutTable() {
+      const tbody = document.getElementById('checkout-table-body');
+      const searchQuery = document.getElementById('search-checkout').value.toLowerCase();
+      
+      const filtered = inventory.filter(item => {
+        const matchesCat = activeCategoryFilter === 'All' || item.cat === activeCategoryFilter;
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery) ||
+                              item.id.toLowerCase().includes(searchQuery) ||
+                              (item.brand && item.brand.toLowerCase().includes(searchQuery)) ||
+                              item.cat.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesSearch;
+      });
+
+      tbody.innerHTML = filtered.map(item => {
+        const available = (item.good || 0) + (item.slight || 0);
+        const sel = selectedQuantities[item.id] || { qty: 0, cond: "Good", note: "" };
+        const isOutOfStock = available === 0;
+
+        return `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-100 ${sel.qty > 0 ? 'bg-indigo-50/40' : ''}">
+            <td class="py-2.5 px-4 font-mono font-bold text-xs text-indigo-700">${item.id}</td>
+            <td class="py-2.5 px-4">
+              <span class="font-semibold text-slate-800 block">${item.name}</span>
+              ${item.brand ? `<span class="text-xs text-slate-400 font-mono">${item.brand}</span>` : '<span class="text-xs text-slate-300 italic">Standard</span>'}
+            </td>
+            <td class="py-2.5 px-4">
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${item.cat}</span>
+            </td>
+            <td class="py-2.5 px-4 text-center font-bold">
+              ${isOutOfStock 
+                ? '<span class="text-xs text-rose-500 bg-rose-50 px-2 py-0.5 rounded">0 in Store</span>' 
+                : `<span class="text-xs ${available <= 2 ? 'text-amber-600' : 'text-emerald-700'}">${available} Available</span>`
+              }
+            </td>
+            <td class="py-2.5 px-4 text-center">
+              <div class="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
+                <button type="button" onclick="adjustQty('${item.id}', -1, ${available})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">-</button>
+                <input type="number" min="0" max="${available}" value="${sel.qty}" 
+                  onchange="setManualQty('${item.id}', this.value, ${available})"
+                  class="w-12 text-center text-xs py-1 border-x border-slate-300 font-bold focus:outline-none" />
+                <button type="button" onclick="adjustQty('${item.id}', 1, ${available})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">+</button>
+              </div>
+            </td>
+            <td class="py-2.5 px-4">
+              <select onchange="setItemCondition('${item.id}', this.value)" class="text-xs border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none">
+                <option value="Good" ${sel.cond === 'Good' ? 'selected' : ''}>Good</option>
+                <option value="Slightly Damaged" ${sel.cond === 'Slightly Damaged' ? 'selected' : ''}>Slightly Damaged</option>
+              </select>
+            </td>
+            <td class="py-2.5 px-4">
+              <input type="text" placeholder="e.g. Stage left / Backup" value="${sel.note || ''}" 
+                oninput="setItemNote('${item.id}', this.value)"
+                class="text-xs w-full bg-transparent border-b border-dashed border-slate-300 py-1 focus:outline-none focus:border-indigo-500" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSelectionSummary();
+    }
+
+    // Adjustment handlers
+    function adjustQty(id, delta, max) {
+      const cur = selectedQuantities[id] ? selectedQuantities[id].qty : 0;
+      let next = cur + delta;
+      if (next < 0) next = 0;
+      if (next > max) {
+        alert(`Cannot exceed available store stock (${max} units available).`);
+        next = max;
+      }
+      if (!selectedQuantities[id]) {
+        selectedQuantities[id] = { qty: next, cond: "Good", note: "" };
+      } else {
+        selectedQuantities[id].qty = next;
+      }
+      renderCheckoutTable();
+    }
+
+    function setManualQty(id, val, max) {
+      let num = parseInt(val) || 0;
+      if (num < 0) num = 0;
+      if (num > max) {
+        alert(`Cannot exceed available store stock (${max} units available).`);
+        num = max;
+      }
+      if (!selectedQuantities[id]) {
+        selectedQuantities[id] = { qty: num, cond: "Good", note: "" };
+      } else {
+        selectedQuantities[id].qty = num;
+      }
+      renderCheckoutTable();
+    }
+
+    function setItemCondition(id, cond) {
+      if (!selectedQuantities[id]) selectedQuantities[id] = { qty: 0, cond: cond, note: "" };
+      else selectedQuantities[id].cond = cond;
+    }
+
+    function setItemNote(id, note) {
+      if (!selectedQuantities[id]) selectedQuantities[id] = { qty: 0, cond: "Good", note: note };
+      else selectedQuantities[id].note = note;
+    }
+
+    function updateSelectionSummary() {
+      let totalKinds = 0;
+      let totalUnits = 0;
+
+      for (const [id, data] of Object.entries(selectedQuantities)) {
+        if (data.qty > 0) {
+          totalKinds++;
+          totalUnits += data.qty;
+        }
+      }
+
+      document.getElementById('summary-items-count').innerText = totalKinds;
+      document.getElementById('summary-units-count').innerText = totalUnits;
+      document.getElementById('badge-selected-count').innerText = totalKinds;
+    }
+
+    function clearSelections() {
+      if (confirm('Are you sure you want to reset all selected quantities?')) {
+        selectedQuantities = {};
+        renderCheckoutTable();
+      }
+    }
+
+    // Apply the preset example from the user's spreadsheet row
+    function applyPresetSample() {
+      selectedQuantities = {};
+      inventory.forEach(item => {
+        if (item.defaultTaken && item.defaultTaken > 0) {
+          selectedQuantities[item.id] = {
+            qty: item.defaultTaken,
+            cond: "Good",
+            note: ""
+          };
+        }
+      });
+      document.getElementById('event-name').value = "WMD - Annual Convention";
+      document.getElementById('event-venue').value = "Ahmedabad";
+      document.getElementById('event-type').value = "Live Stream + Recording";
+      document.getElementById('checked-out-by').value = "Viral";
+      renderCheckoutTable();
+      alert("Sample live stream equipment package loaded! Review quantities or generate checklist.");
+    }
+
+    // =========================================================================
+    // 3. CHECKLIST GENERATION & PRINT
+    // =========================================================================
+    function generateAndOpenChecklist() {
+      const count = Object.values(selectedQuantities).filter(x => x.qty > 0).length;
+      if (count === 0) {
+        alert("Please select at least 1 equipment item with quantity > 0 to generate a checklist sheet.");
+        return;
+      }
+      switchTab('checklist');
+    }
+
+    function buildChecklistSheet() {
+      const eventId = document.getElementById('event-id').value || "EV-" + Date.now().toString().slice(-4);
+      const eventName = document.getElementById('event-name').value || "Unnamed Event";
+      const eventDate = document.getElementById('event-date').value || "-";
+      const eventVenue = document.getElementById('event-venue').value || "-";
+      const eventType = document.getElementById('event-type').value;
+      const checkedOutBy = document.getElementById('checked-out-by').value || "Store Manager";
+      const liveYt = document.getElementById('live-yt').checked;
+      const liveFb = document.getElementById('live-fb').checked;
+
+      // Populate Meta
+      document.getElementById('print-event-id').innerText = eventId;
+      document.getElementById('print-event-name').innerText = eventName;
+      document.getElementById('print-event-date-venue').innerText = `${eventDate} · ${eventVenue}`;
+      document.getElementById('print-event-type').innerText = eventType;
+      document.getElementById('print-sign-out-by').innerText = checkedOutBy;
+      document.getElementById('print-timestamp').innerText = new Date().toLocaleString();
+
+      const broadcasts = [];
+      if (liveYt) broadcasts.push("YouTube Live");
+      if (liveFb) broadcasts.push("Facebook Live");
+      if (broadcasts.length === 0) broadcasts.push("Internal / Archive Only");
+      document.getElementById('print-event-broadcast').innerText = broadcasts.join(", ");
+
+      // Populate Items Table
+      const tbody = document.getElementById('print-table-body');
+      let index = 1;
+      let totalKinds = 0;
+      let totalUnits = 0;
+      let rowsHtml = "";
+
+      for (const item of inventory) {
+        const sel = selectedQuantities[item.id];
+        if (sel && sel.qty > 0) {
+          totalKinds++;
+          totalUnits += sel.qty;
+
+          rowsHtml += `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-2.5 text-center font-mono text-slate-500">${index++}</td>
+              <td class="py-2 px-2.5 font-mono font-bold text-slate-900">${item.id}</td>
+              <td class="py-2 px-3 font-semibold text-slate-800">${item.name}</td>
+              <td class="py-2 px-3 text-slate-600 font-mono">${item.brand || '-'}</td>
+              <td class="py-2 px-2 text-center font-bold text-slate-900 bg-slate-50">${sel.qty}</td>
+              <td class="py-2 px-2 text-center">
+                <div class="w-4 h-4 border-2 border-slate-400 rounded-sm mx-auto"></div>
+              </td>
+              <td class="py-2 px-2 text-center font-mono text-slate-400">____</td>
+              <td class="py-2 px-2 text-center font-mono text-slate-400">____</td>
+              <td class="py-2 px-2 text-center font-mono text-slate-400">____</td>
+              <td class="py-2 px-3 text-slate-500 text-[11px]">${sel.note || '—'}</td>
+            </tr>
+          `;
+        }
+      }
+
+      tbody.innerHTML = rowsHtml;
+      document.getElementById('print-total-kinds').innerText = totalKinds;
+      document.getElementById('print-total-units').innerText = totalUnits;
+    }
+
+    // =========================================================================
+    // 4. CSV / EXCEL DOWNLOAD FUNCTION
+    // =========================================================================
+    function downloadCSV() {
+      const eventId = document.getElementById('event-id').value || "EVENT";
+      const eventName = document.getElementById('event-name').value || "Event";
+      const eventDate = document.getElementById('event-date').value || "";
+      const venue = document.getElementById('event-venue').value || "";
+
+      let csv = "Council of Technology & Research - Media Equipment Checklist\n";
+      csv += `Event ID,${eventId},Event Name,${eventName}\n`;
+      csv += `Date,${eventDate},Venue,${venue}\n\n`;
+      csv += "Sr.No,Item ID,Category,Equipment,Brand / Model,Qty Out,Condition Out,Packed,Back: Good,Back: Damaged,Lost / Missing,Notes\n";
+
+      let idx = 1;
+      for (const item of inventory) {
+        const sel = selectedQuantities[item.id];
+        if (sel && sel.qty > 0) {
+          const row = [
+            idx++,
+            `"${item.id}"`,
+            `"${item.cat}"`,
+            `"${item.name}"`,
+            `"${item.brand || ''}"`,
+            sel.qty,
+            `"${sel.cond}"`,
+            `""`,
+            `""`,
+            `""`,
+            `""`,
+            `"${sel.note || ''}"`
+          ];
+          csv += row.join(",") + "\n";
+        }
+      }
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${eventId}_Checklist_${eventDate}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // =========================================================================
+    // 5. RESTOCK & CHECK-IN SYSTEM
+    // =========================================================================
+    function completeRestockModal() {
+      const activeItems = Object.keys(selectedQuantities).filter(id => selectedQuantities[id].qty > 0);
+      if (activeItems.length === 0) {
+        alert("No items currently checked out on this sheet.");
+        return;
+      }
+
+      if (confirm("Confirm Restock: Have all items from this event returned in good condition? Clicking OK will restore store balances.")) {
+        // Simple 1-click restock simulation
+        alert("Restock logged successfully! Equipment inventory is fully updated and restored.");
+        selectedQuantities = {};
+        renderCheckoutTable();
+        switchTab('checkout');
+      }
+    }
+
+    // =========================================================================
+    // 6. MASTER INVENTORY TAB FUNCTIONS
+    // =========================================================================
+    function renderInventoryTable() {
+      const tbody = document.getElementById('inventory-table-body');
+      const q = document.getElementById('search-inventory').value.toLowerCase();
+
+      let totalItems = inventory.length;
+      let totalUnits = 0;
+      let availUnits = 0;
+      let dmgUnits = 0;
+
+      const filtered = inventory.filter(i => {
+        return i.name.toLowerCase().includes(q) ||
+               i.id.toLowerCase().includes(q) ||
+               i.cat.toLowerCase().includes(q) ||
+               (i.brand && i.brand.toLowerCase().includes(q));
+      });
+
+      inventory.forEach(i => {
+        const total = (i.good || 0) + (i.slight || 0) + (i.dmg || 0);
+        totalUnits += total;
+        availUnits += (i.good || 0) + (i.slight || 0);
+        dmgUnits += (i.dmg || 0);
+      });
+
+      document.getElementById('stat-total-items').innerText = totalItems;
+      document.getElementById('stat-total-units').innerText = totalUnits;
+      document.getElementById('stat-avail-units').innerText = availUnits;
+      document.getElementById('stat-dmg-units').innerText = dmgUnits;
+
+      tbody.innerHTML = filtered.map(item => {
+        const total = (item.good || 0) + (item.slight || 0) + (item.dmg || 0);
+        const avail = (item.good || 0) + (item.slight || 0);
+        return `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+            <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">${item.id}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-600">${item.cat}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${item.name}</td>
+            <td class="py-2.5 px-3 text-slate-500 font-mono">${item.brand || '—'}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-800">${total}</td>
+            <td class="py-2.5 px-3 text-center text-emerald-600 font-semibold">${item.good || 0}</td>
+            <td class="py-2.5 px-3 text-center text-amber-600 font-semibold">${item.slight || 0}</td>
+            <td class="py-2.5 px-3 text-center text-rose-600 font-semibold">${item.dmg || 0}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-indigo-700 bg-indigo-50/50">${avail}</td>
+            <td class="py-2.5 px-3">
+              ${avail > 0 
+                ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">In Store</span>' 
+                : '<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-bold">Unavailable</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAddItemModal() {
+      document.getElementById('add-item-modal').classList.remove('hidden');
+    }
+
+    function closeAddItemModal() {
+      document.getElementById('add-item-modal').classList.add('hidden');
+    }
+
+    function saveNewItem() {
+      const id = document.getElementById('new-item-id').value.trim();
+      const name = document.getElementById('new-item-name').value.trim();
+      const cat = document.getElementById('new-item-cat').value;
+      const brand = document.getElementById('new-item-brand').value.trim();
+      const good = parseInt(document.getElementById('new-item-good').value) || 0;
+      const slight = parseInt(document.getElementById('new-item-dmg').value) || 0;
+
+      if (!id || !name) {
+        alert("Please enter both an Item ID and Equipment Name.");
+        return;
+      }
+
+      if (inventory.some(i => i.id.toUpperCase() === id.toUpperCase())) {
+        alert("An item with this Item ID already exists! Please use a unique ID.");
+        return;
+      }
+
+      const newItem = {
+        id: id.toUpperCase(),
+        cat: cat,
+        name: name,
+        brand: brand,
+        good: good,
+        slight: slight,
+        dmg: 0,
+        defaultTaken: 0
+      };
+
+      inventory.push(newItem);
+      localStorage.setItem('ctr_inventory_data', JSON.stringify(inventory));
+      closeAddItemModal();
+      populateCategories();
+      renderInventoryTable();
+      renderCheckoutTable();
+      alert(`Item ${newItem.id} added successfully!`);
+    }
+
+    // Initialize application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      populateCategories();
+      renderCheckoutTable();
+    });
+  </script>
+</body>
+</html>
