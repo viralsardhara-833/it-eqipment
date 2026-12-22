@@ -42,11 +42,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-lg">
-          📹
+          ⚡
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-bold tracking-tight">Council of Technology & Research</h1>
-          <p class="text-xs text-slate-400">Media Equipment Inventory & Event Checklist</p>
+          <p class="text-xs text-slate-400">Media Equipment Inventory & Event Checkout</p>
         </div>
       </div>
 
@@ -78,11 +78,11 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <div>
-            <h2 class="font-bold text-slate-900 text-base">Step 1: Event Information</h2>
-            <p class="text-xs text-slate-500">Provide the event details and live stream status</p>
+            <h2 class="font-bold text-slate-900 text-base">Step 1: Event Details</h2>
+            <p class="text-xs text-slate-500">Enter event specs before assigning equipment</p>
           </div>
-          <button onclick="loadSamplePreset()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-3 py-2 rounded-lg border border-indigo-200 transition">
-            ✨ Auto-fill Sample Event (Ahmedabad)
+          <button onclick="selectAllEquipment()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-3 py-2 rounded-lg border border-indigo-200 transition">
+            ⚡ Select All Available Gear
           </button>
         </div>
 
@@ -93,7 +93,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Event Name</label>
-            <input type="text" id="event-name" value="WMD - Annual Convention" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="event-name" value="Live Stage Program" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Event Date</label>
@@ -101,20 +101,20 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Venue / City</label>
-            <input type="text" id="event-venue" value="Ahmedabad Auditorium" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="event-venue" value="Main Auditorium" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Event Type</label>
             <select id="event-type" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 bg-white focus:outline-none">
               <option value="Live Stream + Recording">Live Stream + Recording</option>
-              <option value="Live Stream Only">Live Stream Only</option>
-              <option value="Recording Only">Recording Only</option>
-              <option value="Conference / PA Audio">Conference / PA Audio</option>
+              <option value="Live Broadcast Only">Live Broadcast Only</option>
+              <option value="PA Sound & Audio">PA Sound & Audio</option>
+              <option value="Internal Event">Internal Event</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Checked Out By</label>
-            <input type="text" id="checked-out-by" value="Viral Patel" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="checked-out-by" value="Store Team" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div class="sm:col-span-2 flex items-center gap-6 pt-3">
             <label class="inline-flex items-center cursor-pointer">
@@ -137,7 +137,7 @@
             <div id="category-pills" class="flex flex-wrap gap-1"></div>
           </div>
           <div class="flex items-center gap-3 w-full sm:w-auto">
-            <input type="text" id="search-checkout" oninput="renderCheckoutTable()" placeholder="Search equipment or ID..." class="w-full sm:w-56 text-xs rounded-lg border border-slate-300 px-3 py-1.5 focus:outline-none" />
+            <input type="text" id="search-checkout" oninput="renderCheckoutTable()" placeholder="Search equipment..." class="w-full sm:w-56 text-xs rounded-lg border border-slate-300 px-3 py-1.5 focus:outline-none" />
             <button onclick="clearAllSelections()" class="text-xs text-rose-600 font-bold hover:underline whitespace-nowrap">Reset All</button>
           </div>
         </div>
@@ -149,8 +149,8 @@
                 <th class="py-3 px-3 w-24">Item ID</th>
                 <th class="py-3 px-3">Equipment Name</th>
                 <th class="py-3 px-3 w-36">Brand / Model</th>
-                <th class="py-3 px-3 w-28">Category</th>
-                <th class="py-3 px-3 text-center w-24">In Store</th>
+                <th class="py-3 px-3 w-32">Category</th>
+                <th class="py-3 px-3 text-center w-24">In Store (Good)</th>
                 <th class="py-3 px-3 text-center w-36">Quantity Out</th>
                 <th class="py-3 px-3 w-28">Condition</th>
                 <th class="py-3 px-3">Notes</th>
@@ -243,7 +243,7 @@
               <th class="py-2 px-2 text-center w-8">#</th>
               <th class="py-2 px-2 w-20">ID</th>
               <th class="py-2 px-3">Equipment Specification</th>
-              <th class="py-2 px-3 w-36">Brand / Model</th>
+              <th class="py-2 px-3 w-32">Brand / Type</th>
               <th class="py-2 px-2 text-center w-16">Qty Out</th>
               <th class="py-2 px-2 text-center w-16">Packed ✓</th>
               <th class="py-2 px-2 text-center w-16">Back Good</th>
@@ -262,7 +262,7 @@
               <span class="font-bold block uppercase text-[10px] text-slate-500 mb-1">Dispatch Sign-off (Checked Out)</span>
               <p class="text-[11px] text-slate-600 mb-5">Inspected & dispatched in full working order.</p>
               <div class="flex justify-between items-end border-t border-dashed border-slate-300 pt-2 text-[11px]">
-                <div>Issued by: <strong id="print-sign-out-by" class="text-slate-900">Viral Patel</strong></div>
+                <div>Issued by: <strong id="print-sign-out-by" class="text-slate-900">Store Team</strong></div>
                 <div class="w-28 border-b border-slate-400 text-center text-[10px] text-slate-400">Signature</div>
               </div>
             </div>
@@ -285,7 +285,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 3: MASTER INVENTORY (WITH ADD OPTION)  -->
+    <!-- TAB 3: MASTER INVENTORY                    -->
     <!-- ========================================== -->
     <div id="tab-inventory" class="hidden space-y-6">
       
@@ -313,12 +313,11 @@
         <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
           <div>
             <h2 class="font-bold text-slate-900 text-base">Master Inventory</h2>
-            <p class="text-xs text-slate-500">Add, view, and track store inventory counts</p>
+            <p class="text-xs text-slate-500">Live store balance and equipment management</p>
           </div>
           
           <div class="flex items-center gap-3">
             <input type="text" id="search-inventory" oninput="renderInventoryTable()" placeholder="Search inventory..." class="text-xs rounded-lg border border-slate-300 px-3 py-2 focus:outline-none w-52 sm:w-64" />
-            <!-- ADD EQUIPMENT BUTTON -->
             <button onclick="openAddModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-1.5 whitespace-nowrap">
               ➕ Add New Equipment
             </button>
@@ -354,8 +353,8 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
         <div>
-          <h3 class="font-bold text-slate-900 text-base">Add New Equipment to Store</h3>
-          <p class="text-xs text-slate-500">The item will be saved permanently and ready for events</p>
+          <h3 class="font-bold text-slate-900 text-base">Add New Equipment</h3>
+          <p class="text-xs text-slate-500">Save permanently to your master inventory</p>
         </div>
         <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
@@ -364,35 +363,29 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Item ID <span class="text-rose-500">*</span></label>
-            <input type="text" id="modal-item-id" required placeholder="e.g. CAM-12, AUD-08" class="w-full border rounded-lg p-2.5 uppercase font-mono border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="modal-item-id" required placeholder="e.g. CBL-13, PWR-06" class="w-full border rounded-lg p-2.5 uppercase font-mono border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Category <span class="text-rose-500">*</span></label>
-            <input type="text" id="modal-item-cat" required list="category-datalist" placeholder="e.g. Camera, Audio, Lighting" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="modal-item-cat" required list="category-datalist" placeholder="e.g. Power, Cables, Video" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             <datalist id="category-datalist">
-              <option value="Camera">
-              <option value="Audio">
-              <option value="Video & Signal">
-              <option value="Cables & Adapters">
               <option value="Power">
-              <option value="Storage">
+              <option value="Cables & Adapters">
+              <option value="Video & Signal">
+              <option value="Audio">
               <option value="Network">
-              <option value="Support & Rigging">
-              <option value="Lighting">
-              <option value="Drone">
-              <option value="Computing">
             </datalist>
           </div>
         </div>
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">Equipment Name <span class="text-rose-500">*</span></label>
-          <input type="text" id="modal-item-name" required placeholder="e.g. Sony Cinema Line FX3, Shure Handheld Mic" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <input type="text" id="modal-item-name" required placeholder="e.g. HDMI to Type-C Cable" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         </div>
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">Brand / Model / Spec</label>
-          <input type="text" id="modal-item-brand" placeholder="e.g. Sony, Sennheiser, Blackmagic" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <input type="text" id="modal-item-brand" placeholder="e.g. Goldmedal, Sennheiser, TP-Link" class="w-full border rounded-lg p-2.5 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3 pt-1">
@@ -415,82 +408,53 @@
   </div>
 
   <script>
-    // Initial 65 equipment rows from your sheet
-    const defaultEquipment = [
-      { id: "CAM-01", cat: "Camera", name: "Sony Video Camera", brand: "sony", good: 3, slight: 1, defaultTaken: 3 },
-      { id: "CAM-02", cat: "Camera", name: "Sony Camera Battery", brand: "sony", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "CAM-03", cat: "Camera", name: "Sony Camera Charger", brand: "sony", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "CAM-04", cat: "Camera", name: "Zoom Camera Controller", brand: "sony", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "CAM-05", cat: "Camera", name: "Canon Camera", brand: "canon r6 ii", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "CAM-06", cat: "Camera", name: "Canon Lens 100-500mm", brand: "canon", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "CAM-07", cat: "Camera", name: "Canon Camera Battery", brand: "canon", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "CAM-08", cat: "Camera", name: "black magic lens", brand: "blackmagic", good: 2, slight: 0, defaultTaken: 2 },
-      { id: "CAM-09", cat: "Camera", name: "blackmagic pyx 6k", brand: "blackmagic", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "CAM-11", cat: "Camera", name: "Canon Camera Charger", brand: "canon", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "STO-01", cat: "Storage", name: "Memory Card", brand: "sandisk", good: 10, slight: 0, defaultTaken: 10 },
-      { id: "SUP-01", cat: "Support & Rigging", name: "Tripod for Sony Camera", brand: "-", good: 5, slight: 0, defaultTaken: 3 },
-      { id: "SUP-02", cat: "Support & Rigging", name: "Tripod for blackmagic Camera", brand: "-", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "STO-02", cat: "Storage", name: "Card Reader", brand: "-", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "STO-03", cat: "Storage", name: "SanDisk SSD", brand: "sandisk(2) + t9 + t7", good: 4, slight: 0, defaultTaken: 2 },
-      { id: "STO-04", cat: "Storage", name: "Hard Drive", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "VID-01", cat: "Video & Signal", name: "Blackmagic ATEM", brand: "blackmagic", good: 3, slight: 0, defaultTaken: 1 },
-      { id: "VID-02", cat: "Video & Signal", name: "Lilliput Monitor", brand: "lilliput", good: 3, slight: 1, defaultTaken: 3 },
-      { id: "VID-03", cat: "Video & Signal", name: "Lilliput Charger", brand: "lilliput", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "VID-04", cat: "Video & Signal", name: "Hollyland Wireless", brand: "hollyland", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "VID-05", cat: "Video & Signal", name: "Hollyland Wireless Charger", brand: "hollyland", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "AUD-01", cat: "Audio", name: "Sound Mixer", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "CBL-01", cat: "Cables & Adapters", name: "USB Adapter", brand: "-", good: 10, slight: 0, defaultTaken: 10 },
-      { id: "CBL-02", cat: "Cables & Adapters", name: "USB Wire", brand: "-", good: 10, slight: 0, defaultTaken: 10 },
-      { id: "CBL-03", cat: "Cables & Adapters", name: "USB Port Extension", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "PWR-01", cat: "Power", name: "Power Extension Board", brand: "(2) goldmedal + (4) GM", good: 6, slight: 0, defaultTaken: 5 },
-      { id: "PWR-02", cat: "Power", name: "Big Power Extension Board", brand: "-", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "PWR-03", cat: "Power", name: "Extra Batteries", brand: "wellbone +", good: 15, slight: 0, defaultTaken: 15 },
-      { id: "AUD-07", cat: "Audio", name: "Swamiji's Mic", brand: "sennheiser coller mic", good: 2, slight: 0, defaultTaken: 1 },
-      { id: "AUD-02", cat: "Audio", name: "Swamiji's Mic", brand: "hollyland", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "AUD-03", cat: "Audio", name: "Gurumaa's Mic", brand: "hollyland", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "AUD-04", cat: "Audio", name: "Hollyland Mic", brand: "hollyland", good: 2, slight: 0, defaultTaken: 1 },
-      { id: "AUD-05", cat: "Audio", name: "Rode Mic Readgo", brand: "rode", good: 1, slight: 0, defaultTaken: 0 },
-      { id: "AUD-06", cat: "Audio", name: "Rode Shotgun Mic", brand: "-", good: 1, slight: 0, defaultTaken: 0 },
-      { id: "VID-06", cat: "Video & Signal", name: "Blackmagic SDI to HDMI Converter", brand: "blackmagic", good: 2, slight: 0, defaultTaken: 2 },
-      { id: "VID-07", cat: "Video & Signal", name: "Blackmagic HDMI to SDI Converter", brand: "blackmagic", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "VID-08", cat: "Video & Signal", name: "Blackmagic Bi-Directional Converter", brand: "blackmagic", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "CBL-04", cat: "Cables & Adapters", name: "SDI Cable 5 m", brand: "-", good: 6, slight: 0, defaultTaken: 0 },
-      { id: "CBL-05", cat: "Cables & Adapters", name: "SDI Cable 10 m", brand: "-", good: 6, slight: 0, defaultTaken: 0 },
-      { id: "CBL-06", cat: "Cables & Adapters", name: "SDI Cable 1 m", brand: "-", good: 6, slight: 0, defaultTaken: 0 },
-      { id: "CBL-07", cat: "Cables & Adapters", name: "Small SDI Cable (Lilliput)", brand: "-", good: 6, slight: 0, defaultTaken: 6 },
-      { id: "CBL-08", cat: "Cables & Adapters", name: "SDI Cable Reel", brand: "-", good: 5, slight: 0, defaultTaken: 3 },
-      { id: "CBL-09", cat: "Cables & Adapters", name: "XLR Cable", brand: "-", good: 6, slight: 0, defaultTaken: 0 },
-      { id: "NET-01", cat: "Network", name: "WiFi Router", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "NET-02", cat: "Network", name: "WiFi Switch", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "NET-03", cat: "Network", name: "Ubiquiti Router", brand: "-", good: 1, slight: 0, defaultTaken: 0 },
-      { id: "SUP-03", cat: "Support & Rigging", name: "Tripod 14 ft", brand: "-", good: 5, slight: 0, defaultTaken: 3 },
-      { id: "SUP-04", cat: "Support & Rigging", name: "Tripod 9 ft", brand: "-", good: 3, slight: 0, defaultTaken: 0 },
-      { id: "VID-09", cat: "Video & Signal", name: "Monitor", brand: "msi", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "VID-10", cat: "Video & Signal", name: "Mini Live Setup", brand: "transmiter - hollyland", good: 4, slight: 0, defaultTaken: 0 },
-      { id: "PWR-04", cat: "Power", name: "UPS", brand: "-", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "STO-05", cat: "Storage", name: "Pen Drive for Live Program", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "DRN-01", cat: "Drone", name: "Drone", brand: "-", good: 2, slight: 2, defaultTaken: 1 },
-      { id: "DRN-02", cat: "Drone", name: "Drone Battery", brand: "-", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "DRN-03", cat: "Drone", name: "Drone Controller", brand: "-", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "NET-04", cat: "Network", name: "LAN Cable", brand: "-", good: 3, slight: 0, defaultTaken: 2 },
-      { id: "LGT-01", cat: "Lighting", name: "Godox Light SL60", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "LGT-02", cat: "Lighting", name: "Godox Diffuser", brand: "-", good: 1, slight: 0, defaultTaken: 0 },
-      { id: "SUP-05", cat: "Support & Rigging", name: "Jimmy Jib", brand: "-", good: 1, slight: 0, defaultTaken: 0 },
-      { id: "SUP-06", cat: "Support & Rigging", name: "Jimmy Jib Accessories", brand: "-", good: 1, slight: 0, defaultTaken: 0 },
-      { id: "SUP-07", cat: "Support & Rigging", name: "Camera Head 3-Axis", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "VID-11", cat: "Video & Signal", name: "Monitor Screen", brand: "liliput", good: 3, slight: 0, defaultTaken: 3 },
-      { id: "VID-12", cat: "Video & Signal", name: "Swamiji TV", brand: "-", good: 1, slight: 0, defaultTaken: 1 },
-      { id: "CMP-01", cat: "Computing", name: "Server", brand: "-", good: 2, slight: 0, defaultTaken: 1 },
-      { id: "CMP-02", cat: "Computing", name: "Laptop", brand: "-", good: 2, slight: 0, defaultTaken: 0 },
-      { id: "CMP-03", cat: "Computing", name: "PC", brand: "asus", good: 1, slight: 0, defaultTaken: 1 }
+    // =========================================================================
+    // EXACT EQUIPMENT LIST PROVIDED BY USER (All previous gear removed)
+    // =========================================================================
+    const initialEquipment = [
+      // Power Boards & Adapters
+      { id: "PWR-01", cat: "Power", name: "Goa Board", brand: "Goa", good: 3, slight: 0 },
+      { id: "PWR-02", cat: "Power", name: "8 Socket Board", brand: "Standard", good: 1, slight: 0 },
+      { id: "PWR-03", cat: "Power", name: "6 Socket Board", brand: "Standard", good: 1, slight: 0 },
+      { id: "PWR-04", cat: "Power", name: "GM 4 Socket Board", brand: "GM", good: 3, slight: 0 },
+      { id: "PWR-05", cat: "Power", name: "Power Adapter", brand: "Standard", good: 3, slight: 0 },
+
+      // SDI Cables
+      { id: "CBL-01", cat: "Cables & Adapters", name: "SDI Cable 90m", brand: "SDI Reel", good: 2, slight: 0 },
+      { id: "CBL-02", cat: "Cables & Adapters", name: "SDI Cable 70m", brand: "SDI Reel", good: 3, slight: 0 },
+      { id: "CBL-03", cat: "Cables & Adapters", name: "SDI Cable 15m", brand: "SDI", good: 1, slight: 0 },
+      { id: "CBL-04", cat: "Cables & Adapters", name: "SDI Cable 10m", brand: "SDI", good: 4, slight: 0 },
+      { id: "CBL-05", cat: "Cables & Adapters", name: "SDI Cable 5m", brand: "SDI", good: 3, slight: 0 },
+
+      // Audio & Audio Cables
+      { id: "AUD-01", cat: "Audio", name: "Sennheiser Head-on Mic", brand: "Sennheiser", good: 2, slight: 0 },
+      { id: "CBL-06", cat: "Audio", name: "XLR Cable", brand: "XLR Standard", good: 2, slight: 0 },
+      { id: "CBL-07", cat: "Audio", name: "XLR Cable 10m", brand: "XLR", good: 2, slight: 0 },
+      { id: "CBL-08", cat: "Audio", name: "XLR Cable 2m", brand: "XLR", good: 2, slight: 0 },
+      { id: "CBL-09", cat: "Audio", name: "Jack to XLR Male Cable", brand: "Jack-XLR", good: 1, slight: 0 },
+      { id: "CBL-10", cat: "Audio", name: "Jack to XLR Female Cable", brand: "Jack-XLR", good: 11, slight: 0 },
+      { id: "CBL-11", cat: "Audio", name: "Jack to Jack Cable", brand: "1/4 Jack", good: 1, slight: 0 },
+
+      // Video, Transmitters & Converters
+      { id: "VID-01", cat: "Video & Signal", name: "Wireless Transmitter", brand: "Wireless", good: 4, slight: 0 },
+      { id: "VID-02", cat: "Video & Signal", name: "HDMI Converter", brand: "HDMI", good: 3, slight: 0 },
+      { id: "VID-03", cat: "Video & Signal", name: "Bi-Directional Converter Cable", brand: "Bi-Directional", good: 2, slight: 0 },
+      { id: "VID-04", cat: "Video & Signal", name: "SDI to HDMI Converter Cable", brand: "SDI-HDMI", good: 2, slight: 0 },
+      { id: "VID-05", cat: "Video & Signal", name: "HDMI to SDI Converter Cable", brand: "HDMI-SDI", good: 1, slight: 0 },
+
+      // Network & Data
+      { id: "NET-01", cat: "Network", name: "TP-Link Gigabit Switch", brand: "TP-Link", good: 1, slight: 0 },
+      { id: "NET-02", cat: "Network", name: "LAN Cable", brand: "RJ45", good: 3, slight: 0 },
+      { id: "CBL-12", cat: "Cables & Adapters", name: "Type-C Cable", brand: "USB-C", good: 6, slight: 0 }
     ];
 
-    // Load from LocalStorage if user previously added items
-    let stored = localStorage.getItem('ctr_media_inventory');
-    let inventoryData = stored ? JSON.parse(stored) : defaultEquipment;
+    // Fresh storage key so old items are removed completely
+    const STORAGE_KEY = 'ctr_media_inventory_v3';
+    let stored = localStorage.getItem(STORAGE_KEY);
+    let inventoryData = stored ? JSON.parse(stored) : initialEquipment;
 
     function saveInventoryToStorage() {
-      localStorage.setItem('ctr_media_inventory', JSON.stringify(inventoryData));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inventoryData));
     }
 
     let selections = {};
@@ -623,11 +587,12 @@
       }
     }
 
-    function loadSamplePreset() {
+    function selectAllEquipment() {
       selections = {};
       inventoryData.forEach(i => {
-        if (i.defaultTaken > 0) {
-          selections[i.id] = { qty: i.defaultTaken, cond: "Good", note: "" };
+        const total = i.good + i.slight;
+        if (total > 0) {
+          selections[i.id] = { qty: total, cond: "Good", note: "" };
         }
       });
       renderCheckoutTable();
@@ -653,7 +618,7 @@
       const stream = [];
       if (document.getElementById('live-yt').checked) stream.push('YouTube Live');
       if (document.getElementById('live-fb').checked) stream.push('Facebook Live');
-      document.getElementById('print-event-broadcast').innerText = stream.length ? stream.join(', ') : 'Archive Only';
+      document.getElementById('print-event-broadcast').innerText = stream.length ? stream.join(', ') : 'Internal / Archive';
 
       const tbody = document.getElementById('print-table-body');
       let idx = 1;
@@ -794,9 +759,8 @@
       const good = parseInt(document.getElementById('modal-item-good').value) || 0;
       const slight = parseInt(document.getElementById('modal-item-slight').value) || 0;
 
-      // Check for duplicate ID
       if (inventoryData.some(item => item.id.toUpperCase() === id)) {
-        alert(`An equipment with Item ID "${id}" already exists. Please choose a unique ID (e.g. ${id}-2).`);
+        alert(`An equipment with Item ID "${id}" already exists. Please choose a unique ID.`);
         return;
       }
 
@@ -806,15 +770,12 @@
         name: name,
         brand: brand,
         good: good,
-        slight: slight,
-        defaultTaken: 0
+        slight: slight
       };
 
-      // Add to inventory array & save to browser storage
       inventoryData.push(newItem);
       saveInventoryToStorage();
 
-      // Refresh screens
       initCategories();
       renderInventoryTable();
       renderCheckoutTable();
